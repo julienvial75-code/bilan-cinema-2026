@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilan cinéma 2026</title>
+<meta name="description" content="Le compte à rebours de mes 22 films préférés sortis en 2026, du 22e au 1er.">
+<meta property="og:title" content="Bilan cinéma 2026">
+<meta property="og:description" content="Le compte à rebours de mes 22 films préférés sortis en 2026. Levez le rideau !">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rye&family=Libre+Franklin:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--rouge:#9e1b1b;--rouge2:#6d0f12;--nuit:#151010;--papier:#efe6d4;--doux:#bfb29d;--jaune:#f3c23c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--nuit);color:var(--papier);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+img{display:block;max-width:100%}
+button,.bouton{font:600 16px "Libre Franklin",sans-serif;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:10px 22px;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+
+/* salle : fond de scène avec draperies fixes sur les côtés */
+#salle{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a1c1a 0,var(--nuit) 70%)}
+#salle:before,#salle:after{content:"";position:absolute;top:0;bottom:0;width:clamp(14px,3vw,40px);z-index:2;background:repeating-linear-gradient(90deg,var(--rouge2) 0 8px,var(--rouge) 8px 16px);box-shadow:0 0 30px rgba(0,0,0,.7)}
+#salle:before{left:0}#salle:after{right:0}
+.lambrequin{position:absolute;top:0;left:0;right:0;height:22px;z-index:3;background:radial-gradient(circle at 50% 0,var(--rouge) 14px,transparent 15px) 0 0/40px 22px repeat-x,var(--rouge2);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+
+/* scène : un film à la fois */
+#scene{position:absolute;inset:22px clamp(14px,3vw,40px) 76px;overflow-y:auto;overflow-x:hidden;display:grid;place-items:center;padding:24px clamp(12px,3vw,48px)}
+.film{width:100%;max-width:1180px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center}
+.cadre{position:relative;justify-self:center;width:min(100%,calc((100vh - 190px) * .667))}
+.cadre img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;box-shadow:0 24px 50px rgba(0,0,0,.65);transform:rotate(-1.5deg)}
+.rang{position:absolute;top:-26px;left:-26px;z-index:1;background:var(--jaune);color:var(--rouge);font:clamp(34px,5vw,52px)/1 Anton,sans-serif;width:clamp(72px,9vw,100px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-shadow:0 8px 18px rgba(0,0,0,.5);transform:rotate(-8deg)}
+.infos .place{font-family:Rye,serif;color:var(--jaune);font-size:20px;margin:0 0 6px}
+.infos h2{font-size:clamp(40px,6vw,76px);text-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.real{font-size:19px;font-weight:600;margin:10px 0 2px}
+.meta{color:var(--doux);margin:0}
+.avis{color:var(--papier);margin:8px 0 0;max-width:40em;font-size:16px}
+.accroche{font:22px/1.2 Rye,serif;color:var(--jaune);margin:18px 0 0}
+.ecran{margin-top:22px;max-width:620px}
+.toile{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;border:6px solid #2b2220;border-radius:6px;box-shadow:0 0 0 2px #4a3a34,0 18px 40px rgba(0,0,0,.6),0 0 60px rgba(243,194,60,.08)}
+.toile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}
+.toile img.on{opacity:1;animation:kb 7s linear both}
+.toile iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+@keyframes kb{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.16) translate(-2%,-1.5%)}}
+.toile:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 65%,rgba(0,0,0,.35))}
+@keyframes flic{50%{opacity:.85}}
+.sous{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+.sous .bouton{background:var(--rouge);color:#fff3da}
+.sous .bouton:hover{background:#b82424}
+.sous small{color:var(--doux);font-size:13px}
+
+/* entrée et sortie d'un film */
+.film.entre .cadre{animation:affiche .9s cubic-bezier(.2,.9,.3,1.2) both}
+.film.entre .rang{animation:tampon .5s .55s cubic-bezier(.3,1.6,.5,1) both}
+.film.entre .infos>*{animation:glisse .6s both}
+.film.entre .infos>*:nth-child(2){animation-delay:.15s}.film.entre .infos>*:nth-child(3){animation-delay:.25s}.film.entre .infos>*:nth-child(4){animation-delay:.32s}.film.entre .infos>*:nth-child(5){animation-delay:.4s}.film.entre .infos>*:nth-child(6){animation-delay:.5s}.film.entre .infos>*:nth-child(7){animation-delay:.58s}
+.film.entre .toile{animation:allume 1s .6s both}
+@keyframes affiche{from{opacity:0;transform:translateY(-60px) rotate(-12deg) scale(.9)}}
+@keyframes tampon{from{opacity:0;transform:scale(2.4) rotate(-30deg)}}
+@keyframes glisse{from{opacity:0;transform:translateX(40px)}}
+@keyframes allume{0%{filter:brightness(0)}30%{filter:brightness(1.8)}45%{filter:brightness(.3)}100%{filter:brightness(1)}}
+.film.sort{animation:sort .45s ease-in both}
+@keyframes sort{to{opacity:0;transform:translateX(-80px) rotate(-4deg) scale(.96)}}
+
+/* numéro 1 : projecteur et dorure */
+.film.premier .rang{background:radial-gradient(circle at 35% 30%,#fff2b0,var(--jaune) 45%,#b8860b);color:var(--rouge2)}
+.film.premier .infos h2{color:var(--jaune)}
+#scene.projo{background:radial-gradient(ellipse 50% 70% at 30% 45%,rgba(255,236,170,.16),transparent 70%)}
+
+/* amorce de film entre deux films */
+#amorce{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#d9cfb8;color:#1d1714}
+#amorce.on{display:grid;animation:tremble .12s steps(2) infinite}
+@keyframes tremble{50%{transform:translate(1px,-1px);filter:brightness(.92)}}
+.cible{position:relative;width:min(60vmin,420px);aspect-ratio:1;border-radius:50%;border:6px solid #1d1714;display:grid;place-items:center;background:conic-gradient(rgba(29,23,20,.55) var(--a,0deg),transparent 0)}
+.cible:before,.cible:after{content:"";position:absolute;background:#1d1714}
+.cible:before{width:150%;height:4px}.cible:after{height:150%;width:4px}
+.cible i{position:absolute;inset:12%;border:3px solid #1d1714;border-radius:50%}
+.cible b{position:relative;z-index:1;font:clamp(90px,22vmin,190px)/1 Anton,sans-serif;background:#d9cfb8;padding:0 .12em}
+#amorce p{position:absolute;bottom:12vh;left:0;right:0;text-align:center;font:clamp(22px,4vw,34px) Rye,serif;margin:0}
+#amorce:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 37%,rgba(0,0,0,.25) 37.1% 37.3%,transparent 37.4% 100%),radial-gradient(ellipse,transparent 50%,rgba(0,0,0,.45))}
+
+/* commandes */
+.commandes{position:absolute;left:0;right:0;bottom:0;height:76px;z-index:4;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);padding:0 20px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.commandes button{background:var(--papier);color:var(--nuit)}
+.commandes button:disabled{opacity:.35;cursor:default}
+.compteur{font:24px Anton,sans-serif;color:var(--jaune);min-width:7.5em;text-align:center}
+.compteur small{display:block;font:13px "Libre Franklin",sans-serif;color:var(--doux)}
+
+/* rideau d'ouverture */
+#rideau{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;padding:24px;
+ background:linear-gradient(rgba(0,0,0,.25),transparent 30%,rgba(0,0,0,.35)),repeating-linear-gradient(90deg,#5c0c10 0,#8f1418 2.2%,#c3262b 3.6%,#8f1418 5%,#5c0c10 6.4%);
+ transition:transform 2.4s cubic-bezier(.65,0,.3,1),filter 2.4s}
+#rideau:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(#e0b23a,#8a6414);box-shadow:0 -4px 10px rgba(0,0,0,.4)}
+#rideau.leve{transform:translateY(-105%);filter:brightness(.7)}
+.fronton{position:relative;z-index:1;max-width:760px}
+.ampoules{display:flex;justify-content:center;gap:14px;margin-bottom:18px}
+.ampoules i{width:12px;height:12px;border-radius:50%;background:var(--jaune);box-shadow:0 0 12px var(--jaune);animation:ampoule 1.2s infinite}
+.ampoules i:nth-child(even){animation-delay:.6s}
+@keyframes ampoule{50%{opacity:.35;box-shadow:none}}
+.fronton .sur{font:24px Rye,serif;color:var(--jaune);margin:0}
+.fronton h1{font-size:clamp(56px,11vw,124px);color:#fff3da;text-shadow:5px 5px 0 rgba(0,0,0,.4)}
+.fronton h1 span{color:var(--jaune)}
+.fronton p.chapo{font-size:18px;color:#f6e5c8;margin:16px auto 28px;max-width:32em}
+#lever{background:var(--jaune);color:var(--rouge2);font-size:19px;padding:14px 34px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#lever:hover{background:#ffd75e}
+
+/* récapitulatif */
+.recap{width:100%;max-width:1180px;align-self:start}
+.recap h2{font-size:clamp(40px,6vw,64px);color:var(--jaune)}
+.recap>p{color:var(--doux);margin:8px 0 28px}
+.mur{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 16px;padding:0;margin:0;list-style:none}
+.mur button{all:unset;cursor:pointer;display:block;position:relative;border-radius:4px}
+.mur img{width:100%;aspect-ratio:2/3;object-fit:cover;box-shadow:0 8px 16px rgba(0,0,0,.5);transition:transform .2s}
+.mur button:hover img,.mur button:focus-visible img{transform:translateY(-4px) rotate(-1deg)}
+.mur b{position:absolute;top:-10px;left:-8px;background:var(--jaune);color:var(--rouge);font:18px/1 Anton,sans-serif;min-width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.mur span{display:block;font-size:14px;font-weight:600;margin-top:8px}
+.credits{color:var(--doux);font-size:14px;margin-top:24px}
+.rejouer{margin:40px 0 0;text-align:center}
+#debut{background:var(--jaune);color:var(--rouge2);font-size:18px;padding:14px 30px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#debut:hover{background:#ffd75e}
+.credits a{color:var(--jaune)}
+
+@media(max-width:760px){
+ #scene{place-items:start center}
+ .film{grid-template-columns:minmax(0,1fr);gap:28px}
+ .cadre{width:min(62%,260px);margin-top:20px}
+ .infos{text-align:left}
+ .commandes .txt{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body>
+<div id="salle">
+ <div class="lambrequin"></div>
+ <main id="scene" aria-live="polite" tabindex="-1"></main>
+ <nav class="commandes" aria-label="Navigation entre les films">
+  <button id="prec" type="button" aria-label="Film précédent">◀ <span class="txt">Précédent</span></button>
+  <div class="compteur" id="compteur"></div>
+  <button id="suiv" type="button" aria-label="Film suivant"><span class="txt">Suivant</span> ▶</button>
+ </nav>
+</div>
+<div id="amorce" aria-hidden="true"><div class="cible"><i></i><b id="amorce-n"></b></div><p id="amorce-t"></p></div>
+<div id="rideau">
+ <div class="fronton">
+  <div class="ampoules" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="sur">Julien présente</p>
+  <h1>Bilan cinéma <span>2026</span></h1>
+  <p class="chapo">Le compte à rebours de mes 22 films préférés sortis cette année, tous notés plus de 4 sur 5. On commence par le 22<sup>e</sup>, le meilleur pour la fin.</p>
+  <button id="lever" type="button">Lever le rideau</button>
+ </div>
+</div>
+<script>
+{
+const FILMS = [{"t": "Marty Supreme", "r": "Josh Safdie", "g": "Drame · Thriller", "d": 150, "yt": "jMVg-85JGr8"}, {"t": "Hope", "r": "Na Hong-jin", "g": "Science-Fiction · Mystère", "d": 160, "yt": "0R6TmYtmwh8"}, {"t": "Fjord", "r": "Cristian Mungiu", "g": "Drame", "d": 146, "yt": "R7d9fl035hE"}, {"t": "Un monde entre nous", "r": "Kohei Kadowaki", "g": "Animation · Drame", "d": 117, "yt": "QqDGQlSBaBY"}, {"t": "Notre Salut", "r": "Emmanuel Marre", "g": "Histoire · Drame", "d": 153, "yt": "6V54Q8DaWjU"}, {"t": "Godzilla Minus Zero", "r": "Takashi Yamazaki", "g": "Science-Fiction · Horreur", "d": 135, "yt": "XOG1U3Dx9qk"}, {"t": "Moulin", "r": "László Nemes", "g": "Histoire · Drame", "d": 134, "yt": "3c2myYBkYzg"}, {"t": "Evil Dead Burn", "r": "Sébastien Vaniček", "g": "Horreur", "d": 110, "yt": "XTJH_Q9r4HQ"}, {"t": "Marama", "r": "Toa Stappard", "g": "Horreur · Drame", "d": 89, "yt": "uP_BNr2VerM"}, {"t": "Spider-Man : Brand New Day", "r": "Destin Daniel Cretton", "g": "Science-Fiction · Action", "d": 150, "yt": "rCmTualxVwU"}, {"t": "Digger", "r": "Alejandro G. Iñárritu", "g": "Comédie · Drame", "d": 129, "yt": "e2lyQd9t700"}, {"t": "The Holy Boy", "r": "Paolo Strippoli", "g": "Drame · Horreur", "d": 122, "yt": "Cx9hKod7y8o"}, {"t": "I Swear", "r": "Kirk Jones", "g": "Drame · Histoire", "d": 121, "yt": "N6U2UkUXUYo"}, {"t": "The Furious", "r": "Kenji Tanigaki", "g": "Action · Crime", "d": 113, "yt": "gkyp5UTeQMU"}, {"t": "Le Mystère Lucy Lost", "r": "Olivier Clert", "g": "Aventure · Animation", "d": 89, "yt": "6s4q4BuJPyA"}, {"t": "Wild Horse Nine", "r": "Martin McDonagh", "g": "Comédie · Crime", "d": 119, "yt": "UuSVHYjtkcs"}, {"t": "Dune : Troisième partie", "r": "Denis Villeneuve", "g": "Science-Fiction · Aventure", "d": 150, "yt": "-Gbb_JIht8k"}, {"t": "Decorado", "r": "Alberto Vázquez", "g": "Animation · Comédie", "d": 95, "yt": "gAXTqiru1bA"}, {"t": "They Will Kill You", "r": "Kirill Sokolov", "g": "Action · Comédie", "d": 94, "yt": "kuNRpVODAWU"}, {"t": "The End", "r": "Joshua Oppenheimer", "g": "Drame · Musique", "d": 149, "yt": "sxhkBd7HXTg"}, {"t": "Ray Gunn", "r": "Brad Bird", "g": "Animation · Science-Fiction", "d": 120, "yt": "tWb-1HhY6Tw"}, {"t": "Forgotten Island", "r": "Januel Mercado et Joel Crawford", "g": "Animation · Fantastique", "d": 109, "yt": "LDH21du8XfI"}];
+// Avis de Julien, par place dans le classement : AVIS[22] = { a: "accroche", t: "texte" }. Sans texte, la page affiche « Avis à venir ».
+const AVIS = {
+  21: { a: "Un polar rétro qui parle de demain", t: "Imperméable de film noir et gratte-ciel d'utopie rétrofuturiste : Metropia est une ville où un détective privé peut croiser des extraterrestres au coin de la rue. Le projet a longtemps dormi dans les tiroirs de Brad Bird, et pourtant rien ne sent la naphtaline. L'enquête a le charme d'un Roger Rabbit, avec ses mondes qui cohabitent tant bien que mal. Mais sous le vernis vintage se cache une question très 2026 : quand une star disparaît, qu'est-ce qui empêche les producteurs de recréer son image pour la faire tourner indéfiniment ? Une petite réflexion sur l'IA, glaçante et bien vue. Et puis il y a ces quelques scènes d'une imagination folle, de celles qui rappellent que l'animation peut tout se permettre." },
+  22: { a: "Un voyage qu'on n'a pas envie d'oublier", t: "Sur le papier, rien ne promettait un coup de cœur. Et pourtant, Nakali a tout de l'île dont on ne veut plus repartir. Visuellement, c'est un festin : le film mélange les styles d'animation sans jamais perdre le fil, et chaque nouveau décor a le goût d'un conte entendu pour la première fois. Ça file à toute allure, ça fait rire pour de vrai, et au milieu de ce joyeux chaos bat le cœur d'une amitié entre Jo et Raissa, de celles qui frôlent l'amour sans oser le dire. Le film ne franchit jamais la ligne, mais on la sent vibrer tout du long." },
+};
+const NB = FILMS.length;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const duree = m => m ? `${Math.floor(m/60)} h ${pad(m%60)}` : "";
+const $ = id => document.getElementById(id);
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// étape 0 = 22e place … étape NB-1 = 1re place, étape NB = récapitulatif
+const rangDe = e => NB - e;
+let etape = 0, minuterie = null, occupe = false;
+
+const vueFilm = e => {
+  const r = rangDe(e), f = FILMS[r-1];
+  const imgs = [1,2,3,4].map(k => `<img src="images/${pad(r)}-${k}.jpg" alt="" loading="lazy">`).join("");
+  return `<article class="film${r===1?" premier":""}">
+    <div class="cadre"><span class="rang">${r}</span><img src="affiches/${pad(r)}.jpg" alt="Affiche de ${esc(f.t)}" width="420" height="630"></div>
+    <div class="infos">
+      <p class="place">${r===1 ? "Mon film de l'année" : `${r}<sup>e</sup> place`}</p>
+      <h2>${esc(f.t)}</h2>
+      <p class="real">de ${esc(f.r)}</p>
+      <p class="meta">${esc([f.g, duree(f.d)].filter(Boolean).join(" · "))}</p>
+      ${AVIS[r]?.a ? `<p class="accroche">« ${esc(AVIS[r].a)} »</p>` : ""}<p class="avis">${AVIS[r]?.t ? esc(AVIS[r].t) : "Avis à venir."}</p>
+      <div class="ecran">
+        <div class="toile">${imgs}${f.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.yt)}?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=${encodeURIComponent(f.yt)}&amp;rel=0&amp;playsinline=1" title="Bande-annonce de ${esc(f.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : ""}</div>
+      </div>
+    </div>
+  </article>`;
+};
+const vueRecap = () => `<section class="recap">
+  <h2>Le programme complet</h2>
+  <p>Mes 22 films de 2026, du premier au dernier. Touchez une affiche pour revoir le film.</p>
+  <ol class="mur">${FILMS.map((f,i) => `<li><button type="button" data-rang="${i+1}"><b>${i+1}</b><img src="affiches/${pad(i+1)}.jpg" alt="" loading="lazy"><span>${esc(f.t)}</span></button></li>`).join("")}</ol>
+  <p class="rejouer"><button type="button" id="debut">↺ Revoir depuis le début</button></p>
+  <p class="credits">Bilan cinéma 2026, par Julien. Affiches et images : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">The Movie Database (TMDB)</a>. Bandes-annonces : YouTube. Ce site utilise l'API TMDB sans être approuvé ni certifié par TMDB.</p>
+</section>`;
+
+const diaporama = () => {
+  clearInterval(minuterie);
+  const imgs = [...$("scene").querySelectorAll(".toile img")];
+  if (!imgs.length) return;
+  let k = 0; imgs[0].classList.add("on");
+  minuterie = setInterval(() => { imgs[k].classList.remove("on"); k = (k+1) % imgs.length; imgs[k].classList.add("on"); }, 4200);
+};
+const afficher = (e, animer = true) => {
+  etape = e;
+  const sc = $("scene");
+  sc.innerHTML = e < NB ? vueFilm(e) : vueRecap();
+  sc.classList.toggle("projo", e === NB-1);
+  sc.scrollTop = 0;
+  if (animer) sc.firstElementChild.classList.add("entre");
+  diaporama();
+  $("prec").disabled = e === 0;
+  $("suiv").innerHTML = e === NB ? "↺ <span class=\"txt\">Recommencer</span>" : "<span class=\"txt\">Suivant</span> ▶";
+  $("suiv").setAttribute("aria-label", e === NB ? "Revoir depuis le début" : "Film suivant");
+  $("compteur").innerHTML = e < NB ? `N° ${rangDe(e)}<small>${e+1} sur ${NB}</small>` : `Fin<small>le programme</small>`;
+  const h = e < NB ? `#film-${rangDe(e)}` : "#programme";
+  if (location.hash !== h) history.replaceState(null, "", h);
+};
+const attendre = ms => new Promise(r => setTimeout(r, calme ? 0 : ms));
+const amorce = async (texte, n, ms) => {
+  const a = $("amorce"), c = a.querySelector(".cible");
+  $("amorce-n").textContent = n; $("amorce-t").textContent = texte;
+  a.classList.add("on");
+  const t0 = performance.now();
+  await new Promise(fin => { const pas = t => { const p = Math.min(1,(t-t0)/ms); c.style.setProperty("--a", `${p*360}deg`); p < 1 && !calme ? requestAnimationFrame(pas) : fin(); }; requestAnimationFrame(pas); });
+  a.classList.remove("on");
+};
+const aller = async (e) => {
+  if (occupe || e < 0 || e > NB || e === etape) return;
+  occupe = true;
+  const actuel = $("scene").firstElementChild;
+  if (actuel) { actuel.classList.remove("entre"); actuel.classList.add("sort"); await attendre(420); }
+  if (e < NB && e > etape) {
+    const r = rangDe(e);
+    if (r === 1) { await amorce("Roulement de tambour…", 3, 700); await amorce("Et mon film de l'année est…", 2, 700); await amorce("", 1, 700); }
+    else await amorce(`${r}e place`, r, 750);
+  }
+  afficher(e);
+  occupe = false;
+  $("scene").focus({preventScroll:true});
+};
+
+$("prec").addEventListener("click", () => aller(etape-1));
+// retour au début : le rideau redescend, puis on repart du 22e
+const recommencer = () => {
+  if (occupe) return;
+  occupe = true;
+  const r = $("rideau");
+  r.style.visibility = "";
+  requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove("leve")));
+  setTimeout(() => { afficher(0, false); occupe = false; $("lever").focus(); }, calme ? 0 : 2400);
+};
+$("suiv").addEventListener("click", () => etape === NB ? recommencer() : aller(etape+1));
+$("scene").addEventListener("click", ev => { if (ev.target.closest("#debut")) return recommencer(); const b = ev.target.closest("[data-rang]"); if (b) aller(NB - Number(b.dataset.rang)); });
+addEventListener("keydown", ev => {
+  if (!$("rideau").classList.contains("leve")) return;
+  if (ev.key === "ArrowRight" || ev.key === "PageDown") { ev.preventDefault(); aller(etape+1); }
+  if (ev.key === "ArrowLeft" || ev.key === "PageUp") { ev.preventDefault(); aller(etape-1); }
+});
+let x0 = null;
+$("scene").addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; }, {passive:true});
+$("scene").addEventListener("touchend", ev => { if (x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) aller(etape + (dx < 0 ? 1 : -1)); });
+
+// au chargement : #film-N ou #programme ouvre directement cette place derrière le rideau
+const depuisHash = () => { const m = location.hash.match(/^#film-(\d+)$/); if (m && +m[1] >= 1 && +m[1] <= NB) return NB - +m[1]; return location.hash === "#programme" ? NB : 0; };
+afficher(depuisHash(), false);
+addEventListener("hashchange", () => { const e = depuisHash(); if (e !== etape) aller(e); });
+$("lever").addEventListener("click", () => {
+  $("rideau").classList.add("leve");
+  const f = $("scene").firstElementChild; f.classList.remove("entre"); void f.offsetWidth; setTimeout(() => f.classList.add("entre"), calme ? 0 : 900);
+  setTimeout(() => { $("rideau").style.visibility = "hidden"; $("suiv").focus(); }, calme ? 0 : 2400);
+});
+}
+</script>
+</body>
+</html>
